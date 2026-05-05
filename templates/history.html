@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📂 Patient History - SMART OPD</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- CUSTOM CURSOR -->
+    <div class="cursor" id="cursor"></div>
+
+    <!-- PARTICLE CONTAINER -->
+    <div id="particle-container"></div>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="logo">⚕ SMART OPD</div>
+        <div class="divider"></div>
+        <div class="subtitle">Patient Records History</div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <div class="glass-card">
+            <div class="history-title">Patient Records</div>
+            <div class="history-table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>#ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Symptoms</th>
+                            <th>Token</th>
+                            <th>Priority</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if data %}
+                            {% for row in data %}
+                            <tr>
+                                <td>{{ row[0] }}</td>
+                                <td>{{ row[1] }}</td>
+                                <td>{{ row[2] }}</td>
+                                <td class="symptoms-cell" title="{{ row[3] }}">
+                                    {% if row[3]|length > 40 %}
+                                        {{ row[3][:40] }}...
+                                    {% else %}
+                                        {{ row[3] }}
+                                    {% endif %}
+                                </td>
+                                <td class="token-cell">{{ row[4] }}</td>
+                                <td>
+                                    {% if 'Emergency' in row[5] or 'EMERGENCY' in row[5] %}
+                                        <span class="priority-badge priority-emergency">EMERGENCY</span>
+                                    {% else %}
+                                        <span class="priority-badge priority-normal">NORMAL</span>
+                                    {% endif %}
+                                </td>
+                                <td><a href="/pdf/{{ row[0] }}" class="table-pdf-btn" target="_blank">PDF</a></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                                    No patient records yet
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="/" class="submit-btn" style="text-decoration: none; display: inline-block;">⚕ Back to Triage</a>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        // Custom cursor
+        const cursor = document.getElementById('cursor');
+        const particleContainer = document.getElementById('particle-container');
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.addEventListener('mousemove', function(e) {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            cursor.style.left = mouseX + 'px';
+            cursor.style.top = mouseY + 'px';
+
+            spawnGlitter(mouseX, mouseY);
+        });
+
+        function spawnGlitter(x, y) {
+            const colors = ['#00f5ff', '#ff00ff', '#ffd700'];
+            const particleCount = 6;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'glitter';
+
+                const size = Math.random() * 6 + 2;
+                const angle = (Math.PI * 2 * i) / particleCount;
+                const velocity = Math.random() * 100 + 50;
+                const dx = Math.cos(angle) * velocity;
+                const dy = Math.sin(angle) * velocity;
+
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.setProperty('--dx', dx + 'px');
+                particle.style.setProperty('--dy', dy + 'px');
+
+                particleContainer.appendChild(particle);
+
+                setTimeout(() => particle.remove(), 800);
+            }
+        }
+    </script>
+</body>
+</html>
